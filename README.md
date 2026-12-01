@@ -10,7 +10,6 @@ The application contains:
   - Swagger UI - http://localhost:3000/swagger
   - Swagger JSON file - http://localhost:3000/swagger-json
   - GraphiQL UI - http://localhost:3000/graphiql
-
 > **Note**
 > The GraphQL API does not yet support all the endpoints the REST API does.
 
