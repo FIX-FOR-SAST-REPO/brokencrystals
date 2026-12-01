@@ -35,7 +35,7 @@ export class McpResourceExecutorService extends McpProxySupport {
     }
 
     try {
-      this.logger.debug(`Reading file via MCP resource URI: ${uri}`);
+      this.logger.debug(`Reading file via MCP resource URI: ${JSON.stringify(uri)}`);
 
       const endpoint = new URL(this.endpoint('/api/file/raw'));
       endpoint.searchParams.set('path', filePath);

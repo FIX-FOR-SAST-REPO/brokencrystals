@@ -1,6 +1,7 @@
 import type { ChangeEvent, FC, MouseEvent } from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Isotope from 'isotope-layout';
+import DOMPurify from 'dompurify';
 import type { Product } from '../../interfaces/Product';
 import { readFileGrpc } from '../../api/GrpcClient';
 import {
@@ -123,9 +124,15 @@ export const Marketplace: FC<Props> = (props: Props) => {
       videoSrc ||
       'https://www.youtube-nocookie.com/embed/MPYlxeG-8_w?controls=0';
     if (videoElement) {
-      videoElement.outerHTML = `<iframe width="560" height="315" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" ${
-        videoSrc && 'src="' + videoSrc
-      }"></iframe>`;
+      const sanitizedVideoSrc = DOMPurify.sanitize(videoSrc);
+      const iframe = document.createElement('iframe');
+      iframe.width = '560';
+      iframe.height = '315';
+      iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+      if (sanitizedVideoSrc) {
+        iframe.src = sanitizedVideoSrc;
+      }
+      videoElement.replaceWith(iframe);
     }
   }, []);
 

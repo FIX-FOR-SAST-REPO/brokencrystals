@@ -1,6 +1,7 @@
 import type { FC } from 'react';
 import { useEffect, useState } from 'react';
 import { DOMParser } from '@xmldom/xmldom';
+import DOMPurify from 'dompurify';
 
 import OwlCarousel from 'react-owl-carousel';
 import 'owl.carousel/dist/assets/owl.carousel.css';
@@ -33,10 +34,11 @@ export const Partners: FC = () => {
       for (const nameTag of Array.from(partnerNameTags)) {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const name = (nameTag as any)?.textContent || 'Error in loading name';
-        const photoUrl = `assets/img/partners/${name
+        const sanitizedName = DOMPurify.sanitize(name, { ALLOWED_TAGS: [] });
+        const photoUrl = `assets/img/partners/${sanitizedName
           .toLowerCase()
           .replace(' ', '-')}.jpg`;
-        partnersList.push({ name: name, photoUrl: photoUrl });
+        partnersList.push({ name: sanitizedName, photoUrl: photoUrl });
       }
 
       setPartners(partnersList);

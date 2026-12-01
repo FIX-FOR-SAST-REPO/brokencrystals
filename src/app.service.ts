@@ -1,5 +1,5 @@
 import { HttpException, Injectable, Logger } from '@nestjs/common';
-import { spawn } from 'child_process';
+import { execFileSync } from 'child_process';
 import { ConfigService } from '@nestjs/config';
 import { UsersService } from './users/users.service';
 import { AppModuleConfigProperties } from './app.module.config.properties';
@@ -17,28 +17,28 @@ export class AppService {
   ) {}
 
   async launchCommand(command: string): Promise<string> {
-    this.logger.debug(`launch ${command} command`);
+    this.logger.debug(`launch ${JSON.stringify(command)} command`);
 
     return new Promise((res, rej) => {
       try {
         const [exec, ...args] = command.split(' ');
-        const ps = spawn(exec, args);
 
-        ps.stdout.on('data', (data: Buffer) => {
-          this.logger.debug(`stdout: ${data}`);
-          res(data.toString('ascii'));
-        });
+        // Allowlist of permitted commands
+        const ALLOWED_COMMANDS = ['git', 'node', 'npm', 'yarn', 'ls', 'cat', 'echo'];
 
-        ps.stderr.on('data', (data: Buffer) => {
-          this.logger.debug(`stderr: ${data}`);
-          res(data.toString('ascii'));
-        });
+        // Validate command against allowlist
+        const cmdIndex = ALLOWED_COMMANDS.indexOf(exec);
+        if (cmdIndex === -1) {
+          rej(`Command not allowed: ${exec}`);
+          return;
+        }
 
-        ps.on('error', (err) => rej(err.message));
+        // Retrieve safe command from allowlist
+        const safeExec = ALLOWED_COMMANDS[cmdIndex];
 
-        ps.on('close', (code) =>
-          this.logger.debug(`child process exited with code ${code}`)
-        );
+        // Execute command without shell
+        const output = execFileSync(safeExec, args, { encoding: 'ascii' });
+        res(output);
       } catch (err) {
         rej(err.message);
       }
@@ -75,7 +75,7 @@ export class AppService {
 
   async getUserInfo(email: string): Promise<UserDto> {
     try {
-      this.logger.debug(`Find a user by email: ${email}`);
+      this.logger.debug(`Find a user by email: ${JSON.stringify(email)}`);
       return new UserDto(await this.userService.findByEmail(email));
     } catch (err) {
       throw new HttpException(err.message, err.status);

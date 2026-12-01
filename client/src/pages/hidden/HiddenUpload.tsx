@@ -1,5 +1,6 @@
 import type { ChangeEvent, FC } from 'react';
 import { useState } from 'react';
+import DOMPurify from 'dompurify';
 import Header from '../main/Header/Header';
 import { postHiddenUpload } from '../../api/httpClient';
 import type { HiddenUploadResponse } from '../../interfaces/HiddenUploadResponse';
@@ -14,6 +15,15 @@ const HiddenUpload: FC = () => {
     content: string;
     isSvg: boolean;
   } | null>(null);
+
+  const sanitizeDataUrl = (url: string): string => {
+    // Validate and sanitize data URLs to prevent XSS
+    if (!url.startsWith('data:image/')) {
+      return '';
+    }
+    // Use encodeURI to sanitize the URL
+    return encodeURI(url);
+  };
 
   const isImageFile = (file: File) =>
     file.type.startsWith('image/') ||
@@ -127,10 +137,7 @@ const HiddenUpload: FC = () => {
               disabled={uploading}
             />
             {fileName && (
-              <div
-                style={{ marginTop: 8 }}
-                dangerouslySetInnerHTML={{ __html: fileName }}
-              />
+              <div style={{ marginTop: 8 }}>{fileName}</div>
             )}
             <label
               className="form-label"
@@ -169,11 +176,13 @@ const HiddenUpload: FC = () => {
                     {preview.isSvg ? (
                       <div
                         style={{ maxWidth: '100%' }}
-                        dangerouslySetInnerHTML={{ __html: preview.content }}
+                        dangerouslySetInnerHTML={{
+                          __html: DOMPurify.sanitize(preview.content)
+                        }}
                       />
                     ) : (
                       <img
-                        src={preview.content}
+                        src={sanitizeDataUrl(preview.content)}
                         alt="Preview"
                         style={{ maxWidth: '100%', borderRadius: 4 }}
                       />
@@ -210,7 +219,7 @@ const HiddenUpload: FC = () => {
                   }}
                 >
                   <img
-                    src={result.content}
+                    src={sanitizeDataUrl(result.content)}
                     alt="Uploaded hidden"
                     style={{ maxWidth: '100%' }}
                   />
