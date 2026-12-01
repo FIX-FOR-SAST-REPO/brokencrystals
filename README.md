@@ -7,6 +7,7 @@ The application contains:
 - React based web client & API: http://localhost:3000
 - Node.js server that serves the React client and provides both OpenAPI and GraphQL endpoints.
   The full API documentation is available via swagger or GraphQL:
+  
   - Swagger UI - http://localhost:3000/swagger
   - Swagger JSON file - http://localhost:3000/swagger-json
   - GraphiQL UI - http://localhost:3000/graphiql
