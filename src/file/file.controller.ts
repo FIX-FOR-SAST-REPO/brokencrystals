@@ -287,9 +287,30 @@ export class FileController {
   ): Promise<string> {
     try {
       if (typeof raw === 'string' || Buffer.isBuffer(raw)) {
-        await fs.promises.access(path.dirname(file), W_OK);
-        await fs.promises.writeFile(file, raw);
-        return `File uploaded successfully at ${file}`;
+        // CWE-73: Define allowlist of permitted file paths
+        const ALLOWED_UPLOAD_PATHS = [
+          'uploads/documents/file.txt',
+          'uploads/images/image.png',
+          'uploads/data/data.json',
+          'config/products/crystals/amethyst.jpg',
+          'config/products/crystals/some_file.jpg'
+        ];
+
+        // CWE-73: Validate user input against allowlist
+        const safeIndex = ALLOWED_UPLOAD_PATHS.indexOf(file);
+        if (safeIndex === -1) {
+          throw new BadRequestException('Operation not permitted: invalid file path');
+        }
+
+        // CWE-73: Use safe value from allowlist
+        const safePath = ALLOWED_UPLOAD_PATHS.at(safeIndex);
+
+        await fs.promises.access(path.dirname(safePath), W_OK);
+        await fs.promises.writeFile(safePath, raw);
+
+        // CWE-80: Encode output to prevent XSS
+        const encodedPath = encodeURIComponent(safePath);
+        return `File uploaded successfully at ${encodedPath}`;
       }
     } catch (err) {
       this.logger.error(err.message);

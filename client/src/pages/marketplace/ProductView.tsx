@@ -1,5 +1,6 @@
 import type { FC } from 'react';
 import { useEffect } from 'react';
+import DOMPurify from 'dompurify';
 import { viewProductGrpc } from '../../api/GrpcClient';
 import { viewProduct } from '../../api/httpClient';
 import type { Product } from '../../interfaces/Product';
@@ -27,7 +28,7 @@ export const ProductView: FC<Props> = (props: Props) => {
     >
       <div className="portfolio-wrap">
         <img
-          src={props.product.photoUrl}
+          src={DOMPurify.sanitize(props.product.photoUrl, { RETURN_TRUSTED_TYPE: false })}
           className="img-fluid"
           alt={`Image of ${props.product.name}`}
           onLoad={() => {
@@ -35,7 +36,7 @@ export const ProductView: FC<Props> = (props: Props) => {
             viewProduct(props.product.name);
           }}
           onClick={() => {
-            console.log('Product clicked:', props.product.name);
+            console.log('Product clicked:', JSON.stringify(props.product.name));
             viewProductGrpc(props.product.name);
           }}
           style={{ cursor: 'pointer' }}
@@ -47,7 +48,7 @@ export const ProductView: FC<Props> = (props: Props) => {
         </div>
         <div className="portfolio-links">
           <a
-            href={props.product.photoUrl}
+            href={DOMPurify.sanitize(props.product.photoUrl, { RETURN_TRUSTED_TYPE: false })}
             data-gall="portfolioGallery"
             className="venobox"
             title={props.product.name}

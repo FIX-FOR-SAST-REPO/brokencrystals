@@ -6,8 +6,8 @@ import { JwtTokenProcessor as JwtTokenProcessor } from './jwt.token.processor';
 
 export class JwtTokenWithSqlKIDProcessor extends JwtTokenProcessor {
   private static readonly KID: number = 0;
-  private static readonly KID_FETCH_QUERY = (key: string, param: string) =>
-    `select key from (select '${key}' as key, ${JwtTokenWithSqlKIDProcessor.KID} as id) as keys where keys.id = '${param}'`;
+  private static readonly KID_FETCH_QUERY = (key: string) =>
+    `select key from (select ? as key, ${JwtTokenWithSqlKIDProcessor.KID} as id) as keys where keys.id = ?`;
 
   constructor(
     private readonly em: EntityManager,
@@ -21,14 +21,12 @@ export class JwtTokenWithSqlKIDProcessor extends JwtTokenProcessor {
 
     const [header] = this.parse(token);
 
-    const query = JwtTokenWithSqlKIDProcessor.KID_FETCH_QUERY(
-      this.key,
-      header.kid
-    );
-    this.log.debug(`Executing key fetching query: ${query}`);
+    const query = JwtTokenWithSqlKIDProcessor.KID_FETCH_QUERY(this.key);
+    const params = [this.key, header.kid];
+    this.log.debug(`Executing key fetching query: ${JSON.stringify(query)}`);
     const keyRow: { key: string } = await this.em
       .getConnection()
-      .execute(query, [], 'get');
+      .execute(query, params, 'get');
     this.log.debug(`Key is ${keyRow.key}`);
 
     return decode(token, keyRow.key, false, 'HS256');

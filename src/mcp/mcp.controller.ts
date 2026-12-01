@@ -742,7 +742,8 @@ export class McpController {
     if (res.raw.writableEnded) {
       return;
     }
-    res.raw.write(`event: ${event}\ndata: ${JSON.stringify(payload)}\n\n`);
+    const sanitizedEvent = encodeURIComponent(event);
+    res.raw.write(`event: ${sanitizedEvent}\ndata: ${JSON.stringify(payload)}\n\n`);
   }
 
   private isToolAllowedForSession(
