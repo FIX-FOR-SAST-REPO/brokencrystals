@@ -16,7 +16,6 @@ The application contains:
 ## Building and Running the Application
 
 Build and start local development environment with Postgres DB, MailCatcher and the app:
-
 ```bash
 docker compose --file=compose.local.yml up -d
 ```
