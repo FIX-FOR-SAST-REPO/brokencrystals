@@ -5,7 +5,6 @@
 FROM node:18-alpine AS build
 
 WORKDIR /usr/src/app
-
 # Copy and build NestJS server project
 COPY --chown=node:node package*.json ./
 COPY --chown=node:node tsconfig.build.json ./
